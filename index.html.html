@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ฐานข้อมูลสินค้า OTOP อำเภอแม่เมาะ จังหวัดลำปาง</title>
+  <!-- โหลด Tailwind CSS สำหรับการจัดวางและออกแบบ Responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- โหลดฟอนต์ภาษาไทย Sarabun และ Prompt เพื่อให้อ่านง่าย ชัดเจน เหมาะสมกับเว็บไซต์ภาครัฐและงานวิจัย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- โหลด Font Awesome สำหรับไอคอนประกอบ -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            cmu: {
+              purple: '#5B2C6F',
+              light: '#F5EEF8',
+              dark: '#3D1C4B'
+            },
+            otop: {
+              gold: '#D4AC0D',
+              amber: '#B9770E',
+              emerald: '#1E8449',
+              teal: '#117864'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-purple-200 selection:text-purple-900 flex flex-col min-h-screen">
+
+  <!-- แถบแจ้งเตือนด้านบน (Accessibility & Research Prototype Banner) -->
+  <div class="bg-cmu-dark text-purple-100 text-xs sm:text-sm py-2 px-4 border-b border-purple-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-400/30">
+          เว็บไซต์ต้นแบบ (Prototype)
+        </span>
+        <span>โครงการวิจัย สาขาวิชาบ้านและชุมชน คณะมนุษยศาสตร์ มหาวิทยาลัยเชียงใหม่</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="openGuideModal()" class="hover:text-white underline decoration-purple-400 underline-offset-2 flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-amber-400 rounded px-1">
+          <i class="fa-solid fa-circle-info"></i> คู่มือ & หลักเกณฑ์ PDPA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ส่วนหัวเว็บหลัก (Header & Navigation) -->
+  <header class="bg-white shadow-sm sticky top-0 z-30 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- โลโก้และชื่อเว็บไซต์ -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-cmu-purple to-indigo-900 text-white flex items-center justify-center shadow-md shrink-0">
+            <i class="fa-solid fa-database text-xl sm:text-2xl text-amber-300"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-display font-bold text-lg sm:text-xl md:text-2xl text-slate-900 leading-tight">
+                ฐานข้อมูลสินค้า OTOP อำเภอแม่เมาะ จังหวัดลำปาง
+              </h1>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              อ้างอิงโครงสร้างข้อมูลกรมการพัฒนาชุมชน (CDD) เพื่อการประชาสัมพันธ์และการเข้าถึงผลิตภัณฑ์ชุมชน
+            </p>
+          </div>
+        </div>
+
+        <!-- แถบสลับโหมดการใช้งาน (Public Portal vs Admin DBMS) -->
+        <nav aria-label="สลับโหมดการใช้งานระบบ" class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start lg:self-auto w-full sm:w-auto">
+          <button id="btn-mode-public" onclick="switchMode('public')"
+            class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-display font-medium transition-all bg-cmu-purple text-white shadow-sm">
+            <i class="fa-solid fa-store"></i>
+            <span>หน้าประชาสัมพันธ์ (ผู้ใช้งานทั่วไป)</span>
+          </button>
+          <button id="btn-mode-admin" onclick="switchMode('admin')"
+            class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-display font-medium transition-all text-slate-600 hover:text-slate-900">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+            <span>จัดการฐานข้อมูล (เจ้าหน้าที่)</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ส่วนแสดงแบนเนอร์และภาพรวมสถิติ (Hero & Quick Stats) -->
+  <section class="bg-gradient-to-r from-cmu-purple via-purple-900 to-slate-900 text-white py-8 sm:py-10 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-amber-300 text-xs sm:text-sm font-medium border border-white/15">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>พื้นที่เป้าหมาย: อำเภอแม่เมาะ จังหวัดลำปาง (ครบ 5 ตำบล)</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold leading-snug">
+            แหล่งรวมข้อมูลผลิตภัณฑ์ชุมชนและภูมิปัญญาท้องถิ่นแม่เมาะ
+          </h2>
+          <p class="text-purple-100 text-sm sm:text-base leading-relaxed max-w-2xl">
+            สืบค้นรายละเอียดสินค้า OTOP ทั้ง 5 ประเภทหลัก ตรวจสอบข้อมูลผู้ผลิต มาตรฐานรับรอง และเชื่อมโยงช่องทางติดต่อผู้ประกอบการโดยตรงอย่างถูกต้องและเป็นปัจจุบัน
+          </p>
+        </div>
+
+        <!-- การ์ดสถิติสรุปข้อมูลแบบ Real-time จากฐานข้อมูลจำลอง -->
+        <div class="lg:col-span-5 grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 text-center">
+            <div class="text-amber-300 text-xl sm:text-2xl mb-1"><i class="fa-solid fa-box-open"></i></div>
+            <div id="stat-total-products" class="font-display text-2xl sm:text-3xl font-bold">0</div>
+            <div class="text-xs sm:text-sm text-purple-100 mt-0.5">ผลิตภัณฑ์ในระบบ</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 text-center">
+            <div class="text-emerald-300 text-xl sm:text-2xl mb-1"><i class="fa-solid fa-users"></i></div>
+            <div id="stat-total-producers" class="font-display text-2xl sm:text-3xl font-bold">0</div>
+            <div class="text-xs sm:text-sm text-purple-100 mt-0.5">กลุ่มผู้ผลิต/ราย</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 text-center">
+            <div class="text-sky-300 text-xl sm:text-2xl mb-1"><i class="fa-solid fa-layer-group"></i></div>
+            <div class="font-display text-2xl sm:text-3xl font-bold">5</div>
+            <div class="text-xs sm:text-sm text-purple-100 mt-0.5">ประเภทหลัก CDD</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- พื้นที่เนื้อหาหลัก (Main Content Area) -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- =====================================================================
+         ส่วนที่ 1: มุมมองผู้ใช้งานทั่วไป (PUBLIC PORTAL VIEW)
+         ===================================================================== -->
+    <div id="view-public" class="space-y-6">
+      
+      <!-- กล่องค้นหาและตัวกรองข้อมูล (Search & Filters) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row gap-3">
+          <!-- ช่องค้นหาคำสำคัญ -->
+          <div class="relative flex-grow">
+            <label for="search-input" class="sr-only">ค้นหาสินค้า OTOP</label>
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <input type="text" id="search-input" oninput="filterProducts()"
+              placeholder="ค้นหาชื่อสินค้า, วัตถุดิบ, ชื่อกลุ่มผู้ผลิต หรือตำบล..."
+              class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cmu-purple focus:border-cmu-purple text-sm sm:text-base" />
+            <button id="btn-clear-search" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600" title="ล้างคำค้นหา">
+              <i class="fa-solid fa-circle-xmark"></i>
+            </button>
+          </div>
+
+          <!-- ตัวกรองตามตำบลในอำเภอแม่เมาะ -->
+          <div class="w-full md:w-64 shrink-0">
+            <label for="filter-tambon" class="sr-only">เลือกตำบล</label>
+            <div class="relative">
+              <select id="filter-tambon" onchange="filterProducts()"
+                class="w-full appearance-none bg-slate-50 border border-slate-300 text-slate-700 py-3 px-4 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-cmu-purple focus:border-cmu-purple text-sm sm:text-base font-medium">
+                <option value="all">ทุกตำบลใน อ.แม่เมาะ</option>
+                <option value="ตำบลนาสัก">ตำบลนาสัก</option>
+                <option value="ตำบลแม่เมาะ">ตำบลแม่เมาะ</option>
+                <option value="ตำบลบ้านดง">ตำบลบ้านดง</option>
+                <option value="ตำบลสบป้าด">ตำบลสบป้าด</option>
+                <option value="ตำบลจางเหนือ">ตำบลจางเหนือ</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                <i class="fa-solid fa-chevron-down text-xs"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ปุ่มตัวกรองหมวดหมู่สินค้า OTOP 5 ประเภทหลักตามกรมการพัฒนาชุมชน -->
+        <div>
+          <div class="text-xs font-medium text-slate-500 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-tags text-cmu-purple"></i>
+            <span>หมวดหมู่ผลิตภัณฑ์ OTOP (5 ประเภทหลัก กรมการพัฒนาชุมชน):</span>
+          </div>
+          <div id="category-tabs" class="flex flex-wrap gap-2">
+            <button onclick="selectCategory('all')" data-cat="all"
+              class="cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-cmu-purple text-white shadow-sm">
+              ทั้งหมด
+            </button>
+            <button onclick="selectCategory('อาหาร')" data-cat="อาหาร"
+              class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-100 text-slate-700 hover:bg-purple-50 hover:text-cmu-purple border border-slate-200">
+              <i class="fa-solid fa-utensils mr-1"></i> 1. อาหาร
+            </button>
+            <button onclick="selectCategory('เครื่องดื่ม')" data-cat="เครื่องดื่ม"
+              class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-100 text-slate-700 hover:bg-purple-50 hover:text-cmu-purple border border-slate-200">
+              <i class="fa-solid fa-mug-hot mr-1"></i> 2. เครื่องดื่ม
+            </button>
+            <button onclick="selectCategory('ผ้าและเครื่องแต่งกาย')" data-cat="ผ้าและเครื่องแต่งกาย"
+              class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-100 text-slate-700 hover:bg-purple-50 hover:text-cmu-purple border border-slate-200">
+              <i class="fa-solid fa-shirt mr-1"></i> 3. ผ้าและเครื่องแต่งกาย
+            </button>
+            <button onclick="selectCategory('ของใช้ ของตกแต่ง และของที่ระลึก')" data-cat="ของใช้ ของตกแต่ง และของที่ระลึก"
+              class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-100 text-slate-700 hover:bg-purple-50 hover:text-cmu-purple border border-slate-200">
+              <i class="fa-solid fa-gift mr-1"></i> 4. ของใช้ ของตกแต่ง และของที่ระลึก
+            </button>
+            <button onclick="selectCategory('สมุนไพรที่ไม่ใช่อาหาร')" data-cat="สมุนไพรที่ไม่ใช่อาหาร"
+              class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-100 text-slate-700 hover:bg-purple-50 hover:text-cmu-purple border border-slate-200">
+              <i class="fa-solid fa-leaf mr-1"></i> 5. สมุนไพรที่ไม่ใช่อาหาร
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- แถบแสดงจำนวนผลลัพธ์และสถานะการกรอง -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+        <p class="text-sm text-slate-600">
+          พบรายการผลิตภัณฑ์จำนวน <span id="result-count" class="font-bold text-cmu-purple text-base">0</span> รายการ
+          <span id="active-filter-label" class="text-slate-500"></span>
+        </p>
+        <div class="text-xs text-slate-500 flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+          <span>ข้อมูลผ่านการตรวจสอบร่วมกับผู้ผลิตในพื้นที่</span>
+        </div>
+      </div>
+
+      <!-- ตารางการ์ดแสดงผลสินค้า OTOP (Product Cards Grid) -->
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- การ์ดสินค้าจะถูกสร้างด้วย JavaScript -->
+      </div>
+
+      <!-- กล่องแจ้งเตือนเมื่อไม่พบผลการค้นหา (Empty State) -->
+      <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-2xl">
+          <i class="fa-solid fa-magnifying-glass-minus"></i>
+        </div>
+        <h3 class="font-display text-lg font-semibold text-slate-800">ไม่พบข้อมูลผลิตภัณฑ์ที่ตรงกับเงื่อนไข</h3>
+        <p class="text-sm text-slate-500 max-w-md mx-auto">
+          กรุณาลองปรับเปลี่ยนคำค้นหา เลือกหมวดหมู่สินค้าใหม่ หรือกดปุ่มด้านล่างเพื่อแสดงสินค้าทั้งหมดในอำเภอแม่เมาะ
+        </p>
+        <button onclick="resetAllFilters()" class="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cmu-purple text-white text-sm font-medium hover:bg-cmu-dark transition-colors">
+          <i class="fa-solid fa-rotate-left"></i> แสดงสินค้าทั้งหมด
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         ส่วนที่ 2: ระบบจัดการข้อมูลหลังบ้าน (ADMIN / DBMS MANAGEMENT VIEW)
+         ===================================================================== -->
+    <div id="view-admin" class="hidden space-y-6">
+      
+      <!-- คำอธิบายโครงสร้างฐานข้อมูลเชิงสัมพันธ์ (DBMS Architecture ตามบทที่ 2) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-purple-200 p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-cmu-purple">ส่วนประมวลผลและจัดการฐานข้อมูล (Back-end Prototype)</span>
+            </div>
+            <h2 class="font-display text-xl font-bold text-slate-900 mt-1">ระบบบริหารจัดการข้อมูลสินค้าและผู้ผลิต OTOP</h2>
+            <p class="text-sm text-slate-600 mt-0.5">
+              จำลองการจัดเก็บข้อมูลแบบแยกตารางสัมพันธ์ (ตารางผู้ผลิต <code class="bg-slate-100 px-1.5 py-0.5 rounded text-cmu-purple">Producer_ID</code> เชื่อมโยงกับตารางผลิตภัณฑ์ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-cmu-purple">Product_ID</code>)
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openFormModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-display font-medium shadow-sm transition-colors">
+              <i class="fa-solid fa-plus"></i> เพิ่มรายการสินค้าใหม่
+            </button>
+            <button onclick="confirmResetData()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium border border-slate-300 transition-colors">
+              <i class="fa-solid fa-database"></i> รีเซ็ตข้อมูลตัวอย่างเริ่มต้น
+            </button>
+          </div>
+        </div>
+
+        <!-- แผนภาพจำลองโครงสร้างตารางฐานข้อมูล (Schema Preview) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-xs">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="font-bold text-cmu-purple mb-1"><i class="fa-solid fa-table mr-1"></i> 1. ตารางข้อมูลผู้ผลิต (Producers)</div>
+            <p class="text-slate-600">รหัสผู้ผลิต (PK), ชื่อกลุ่ม/ผู้ประกอบการ, ประเภทผู้ผลิต, ที่ตั้ง (หมู่บ้าน/ตำบล), ผู้ประสานงาน, ช่องทางติดต่อ (PDPA)</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="font-bold text-indigo-700 mb-1"><i class="fa-solid fa-table mr-1"></i> 2. ตารางข้อมูลผลิตภัณฑ์ (Products)</div>
+            <p class="text-slate-600">รหัสสินค้า (PK), รหัสผู้ผลิต (FK), ชื่อสินค้า, รหัสประเภท OTOP 5 หมวด, รายละเอียด, วัตถุดิบ, ขนาด, ราคา, มาตรฐาน, เรื่องราว</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="font-bold text-emerald-700 mb-1"><i class="fa-solid fa-clock-rotate-left mr-1"></i> 3. ข้อมูลกำกับและตรวจสอบ (Metadata)</div>
+            <p class="text-slate-600">แหล่งอ้างอิง (ฐานข้อมูล พช. / ภาคสนาม), สถานะการยืนยันข้อมูล, วันที่ปรับปรุงล่าสุด, ผู้รับผิดชอบตรวจสอบ</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตารางจัดการข้อมูลสินค้าทั้งหมด (Data Table) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 text-xs sm:text-sm font-display">
+                <th class="py-3.5 px-4">รหัสสินค้า / ผู้ผลิต</th>
+                <th class="py-3.5 px-4">ชื่อผลิตภัณฑ์และประเภท OTOP</th>
+                <th class="py-3.5 px-4">กลุ่มผู้ผลิต / พื้นที่</th>
+                <th class="py-3.5 px-4">สถานะ & อัปเดตล่าสุด</th>
+                <th class="py-3.5 px-4 text-right">จัดการข้อมูล</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body" class="divide-y divide-slate-200 text-sm">
+              <!-- แถวข้อมูลจะถูกสร้างด้วย JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- =====================================================================
+       หน้าต่างแสดงรายละเอียดสินค้าฉบับเต็ม (PRODUCT DETAIL MODAL)
+       ===================================================================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <!-- หัว Modal -->
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span id="modal-product-id" class="px-2.5 py-0.5 rounded-md bg-purple-100 text-cmu-purple font-mono text-xs font-bold">OTOP-MM-001</span>
+          <span id="modal-category-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-medium">หมวดหมู่</span>
+        </div>
+        <button onclick="closeDetailModal()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center transition-colors" aria-label="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- เนื้อหา Modal (เลื่อนได้) -->
+      <div id="detail-modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-6">
+        <!-- รายละเอียดถูกเติมด้วย JavaScript -->
+      </div>
+
+      <!-- ท้าย Modal -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+        <button onclick="closeDetailModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-medium hover:bg-slate-900 transition-colors">
+          ปิดหน้าต่างรายละเอียด
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       หน้าต่างฟอร์มเพิ่ม/แก้ไขข้อมูล (ADMIN ADD/EDIT FORM MODAL)
+       ===================================================================== -->
+  <div id="form-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-cmu-purple text-white flex items-center justify-between shrink-0">
+        <h3 id="form-modal-title" class="font-display text-lg font-bold flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square"></i> เพิ่มข้อมูลสินค้า OTOP ใหม่
+        </h3>
+        <button onclick="closeFormModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="product-form" onsubmit="saveProduct(event)" class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm">
+        <input type="hidden" id="edit-index" value="-1" />
+
+        <!-- ส่วนที่ 1: ข้อมูลระดับผลิตภัณฑ์ -->
+        <div class="space-y-3">
+          <h4 class="font-display font-semibold text-cmu-purple border-b border-purple-100 pb-1.5">
+            1. ข้อมูลระดับผลิตภัณฑ์ (Product Information)
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ชื่อผลิตภัณฑ์ <span class="text-red-500">*</span></label>
+              <input type="text" id="f-name" required placeholder="เช่น ข้าวแคบงาดำสมุนไพรแม่เมาะ"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ประเภทสินค้า OTOP (5 หมวดหลัก) <span class="text-red-500">*</span></label>
+              <select id="f-category" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none bg-white">
+                <option value="อาหาร">1. อาหาร</option>
+                <option value="เครื่องดื่ม">2. เครื่องดื่ม</option>
+                <option value="ผ้าและเครื่องแต่งกาย">3. ผ้าและเครื่องแต่งกาย</option>
+                <option value="ของใช้ ของตกแต่ง และของที่ระลึก">4. ของใช้ ของตกแต่ง และของที่ระลึก</option>
+                <option value="สมุนไพรที่ไม่ใช่อาหาร">5. สมุนไพรที่ไม่ใช่อาหาร</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">หมวดหมู่ย่อย</label>
+              <input type="text" id="f-subcategory" placeholder="เช่น อาหารแปรรูปพื้นบ้าน / ผ้าทอมือ"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ระดับดาวคัดสรร OTOP</label>
+              <select id="f-stars" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none bg-white">
+                <option value="5">5 ดาว</option>
+                <option value="4">4 ดาว</option>
+                <option value="3" selected>3 ดาว</option>
+                <option value="2">2 ดาว</option>
+                <option value="1">1 ดาว</option>
+                <option value="0">ผลิตภัณฑ์ชุมชน (อยู่ระหว่างคัดสรร)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-medium text-slate-700 mb-1">รายละเอียดและจุดเด่นผลิตภัณฑ์ <span class="text-red-500">*</span></label>
+              <textarea id="f-description" rows="2" required placeholder="อธิบายลักษณะเด่น กระบวนการผลิต หรือประโยชน์ใช้สอยตามข้อเท็จจริง..."
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">วัตถุดิบ / วัสดุหลัก</label>
+              <input type="text" id="f-materials" placeholder="เช่น ข้าวเหนียวพื้นเมือง, งาดำ, ฝ้ายย้อมสีธรรมชาติ"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ขนาด / ปริมาณบรรจุ</label>
+              <input type="text" id="f-size" placeholder="เช่น ถุงละ 200 กรัม / ผืนละ 100x180 ซม."
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ราคาโดยประมาณ (บาท)</label>
+              <input type="text" id="f-price" placeholder="เช่น 50 บาท (ติดต่อผู้ผลิตเพื่อยืนยัน)"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">มาตรฐาน / การรับรอง (ถ้ามี)</label>
+              <input type="text" id="f-standard" placeholder="เช่น อย., มผช., มาตรฐานเกษตรอินทรีย์"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-medium text-slate-700 mb-1">เรื่องราวและภูมิปัญญาท้องถิ่น (Storytelling)</label>
+              <textarea id="f-story" rows="2" placeholder="ที่มาของภูมิปัญญา การรวมกลุ่มของคนในชุมชนอำเภอแม่เมาะ..."
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 2: ข้อมูลระดับผู้ผลิต -->
+        <div class="space-y-3">
+          <h4 class="font-display font-semibold text-cmu-purple border-b border-purple-100 pb-1.5">
+            2. ข้อมูลระดับผู้ผลิตและช่องทางติดต่อ (Producer & Contact)
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ชื่อกลุ่มผู้ผลิต / ผู้ประกอบการ <span class="text-red-500">*</span></label>
+              <input type="text" id="f-producerName" required placeholder="เช่น กลุ่มวิสาหกิจชุมชนบ้านทุ่งเลางาม"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ประเภทผู้ผลิต (ตามเกณฑ์ พช.)</label>
+              <select id="f-producerType" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none bg-white">
+                <option value="กลุ่มผู้ผลิตชุมชน">กลุ่มผู้ผลิตชุมชน</option>
+                <option value="ผู้ผลิตชุมชนที่เป็นเจ้าของรายเดียว">ผู้ผลิตชุมชนที่เป็นเจ้าของรายเดียว</option>
+                <option value="วิสาหกิจขนาดกลางและขนาดย่อม (SMEs)">วิสาหกิจขนาดกลางและขนาดย่อม (SMEs)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">หมู่บ้าน / สถานที่ตั้ง</label>
+              <input type="text" id="f-village" placeholder="เช่น บ้านทุ่งเลางาม หมู่ 4"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ตำบล (อำเภอแม่เมาะ) <span class="text-red-500">*</span></label>
+              <select id="f-tambon" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none bg-white">
+                <option value="ตำบลนาสัก">ตำบลนาสัก</option>
+                <option value="ตำบลแม่เมาะ">ตำบลแม่เมาะ</option>
+                <option value="ตำบลบ้านดง">ตำบลบ้านดง</option>
+                <option value="ตำบลสบป้าด">ตำบลสบป้าด</option>
+                <option value="ตำบลจางเหนือ">ตำบลจางเหนือ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ชื่อผู้ประสานงาน (ได้รับอนุญาตเผยแพร่)</label>
+              <input type="text" id="f-contactPerson" placeholder="เช่น นางสมศรี ใจดี (ประธานกลุ่ม)"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">เบอร์โทรศัพท์ติดต่อ <span class="text-red-500">*</span></label>
+              <input type="text" id="f-phone" required placeholder="เช่น 081-234-5678"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">ช่องทางออนไลน์ (Facebook / Line ID)</label>
+              <input type="text" id="f-social" placeholder="เช่น Facebook: ของดีบ้านทุ่งเลางาม"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">แหล่งที่มาและการตรวจสอบข้อมูล</label>
+              <select id="f-verifiedStatus" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-cmu-purple focus:outline-none bg-white">
+                <option value="อ้างอิงฐานข้อมูล พช. และยืนยันกับผู้ผลิตแล้ว">อ้างอิงฐานข้อมูล พช. และยืนยันกับผู้ผลิตแล้ว</option>
+                <option value="อ้างอิงฐานข้อมูลกรมการพัฒนาชุมชน (พช.)">อ้างอิงฐานข้อมูลกรมการพัฒนาชุมชน (พช.)</option>
+                <option value="อยู่ระหว่างตรวจสอบรายละเอียดเพิ่มเติม">อยู่ระหว่างตรวจสอบรายละเอียดเพิ่มเติม</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <button type="button" onclick="closeFormModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-cmu-purple hover:bg-cmu-dark text-white font-display font-medium shadow-sm">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกข้อมูลลงฐานข้อมูล
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       หน้าต่างคู่มือการใช้งานและหลักเกณฑ์ PDPA / WCAG (GUIDE MODAL)
+       ===================================================================== -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-800 text-white flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-amber-400"></i> แนวทางการใช้งานและหลักเกณฑ์การออกแบบระบบ
+        </h3>
+        <button onclick="closeGuideModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
+          <h4 class="font-display font-bold text-cmu-purple mb-1">1. วัตถุประสงค์ของเว็บไซต์ต้นแบบ</h4>
+          <p>จัดทำขึ้นประกอบงานวิจัยเรื่อง <em>"แนวทางการพัฒนาเว็บไซต์ฐานข้อมูลเพื่อการประชาสัมพันธ์และการเข้าถึงสินค้า OTOP ตามฐานข้อมูลกรมการพัฒนาชุมชน อำเภอแม่เมาะ จังหวัดลำปาง"</em> โดยสาขาวิชาบ้านและชุมชน คณะมนุษยศาสตร์ มหาวิทยาลัยเชียงใหม่</p>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-slate-900 mb-1">2. โครงสร้างข้อมูลอ้างอิงกรมการพัฒนาชุมชน (CDD)</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>จำแนกประเภทผลิตภัณฑ์เป็น <strong>5 หมวดหมู่หลัก</strong> ได้แก่ อาหาร, เครื่องดื่ม, ผ้าและเครื่องแต่งกาย, ของใช้ ของตกแต่ง และของที่ระลึก, และสมุนไพรที่ไม่ใช่อาหาร</li>
+            <li>แยกจัดเก็บข้อมูลระดับผู้ผลิตและระดับผลิตภัณฑ์อย่างเป็นระบบ พร้อมระบุวันที่ปรับปรุงข้อมูลล่าสุดเพื่อตรวจสอบความเป็นปัจจุบัน</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-slate-900 mb-1">3. การคุ้มครองข้อมูลส่วนบุคคล (PDPA) และมาตรฐานการเข้าถึง (WCAG 2.2)</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>เผยแพร่เฉพาะชื่อผู้ประสานงาน หมายเลขโทรศัพท์ และช่องทางสื่อสังคมออนไลน์ที่กลุ่มผู้ผลิตยินยอมให้เปิดเผยต่อสาธารณะเพื่อการติดต่อประสานงาน</li>
+            <li>ออกแบบหน้าจอแบบ Responsive รองรับทั้งคอมพิวเตอร์และสมาร์ทโฟน ใช้ขนาดตัวอักษรและคู่สีที่อ่านง่ายชัดเจน</li>
+          </ul>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeGuideModal()" class="px-5 py-2 rounded-xl bg-cmu-purple text-white font-medium hover:bg-cmu-dark">
+          รับทราบ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- กล่องข้อความแจ้งเตือนแบบ Toast (แทนการใช้ alert()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ส่วนท้ายเว็บไซต์ (Footer) -->
+  <footer class="bg-slate-900 text-slate-300 mt-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+        <div>
+          <h3 class="font-display font-bold text-white text-base mb-2">ฐานข้อมูลสินค้า OTOP อำเภอแม่เมาะ</h3>
+          <p class="text-slate-400 text-xs leading-relaxed">
+            ระบบต้นแบบเพื่อการประชาสัมพันธ์และเชื่อมโยงช่องทางการเข้าถึงผลิตภัณฑ์ชุมชน อ้างอิงโครงสร้างฐานข้อมูลกรมการพัฒนาชุมชน กระทรวงมหาดไทย
+          </p>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-base mb-2">หน่วยงานและพื้นที่ศึกษา</h3>
+          <ul class="text-slate-400 text-xs space-y-1.5">
+            <li><i class="fa-solid fa-building-columns mr-1.5 text-amber-400"></i> สาขาวิชาบ้านและชุมชน ภาควิชามนุษยสัมพันธ์ คณะมนุษยศาสตร์ มหาวิทยาลัยเชียงใหม่</li>
+            <li><i class="fa-solid fa-map-pin mr-1.5 text-emerald-400"></i> พื้นที่ศึกษา: อำเภอแม่เมาะ จังหวัดลำปาง</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-base mb-2">หมายเหตุการคุ้มครองข้อมูล (PDPA)</h3>
+          <p class="text-slate-400 text-xs leading-relaxed">
+            ข้อมูลผู้ผลิตและช่องทางติดต่อที่แสดงบนเว็บไซต์ต้นแบบนี้ เป็นข้อมูลตัวอย่างและข้อมูลที่ได้รับความยินยอมเพื่อการเผยแพร่ประชาสัมพันธ์ผลิตภัณฑ์ชุมชนเท่านั้น
+          </p>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 mt-6 pt-4 text-center text-xs text-slate-500">
+        © พ.ศ. 2569 โครงการวิจัยแนวทางการพัฒนาเว็บไซต์ฐานข้อมูลสินค้า OTOP อำเภอแม่เมาะ จังหวัดลำปาง | พัฒนาเพื่อการศึกษาและวิจัย
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       ส่วนประมวลผล JavaScript (จัดการข้อมูลจำลอง การค้นหา และระบบหลังบ้าน)
+       ===================================================================== -->
+  <script>
+    // ข้อมูลตัวอย่างเริ่มต้นของสินค้า OTOP อำเภอแม่เมาะ จังหวัดลำปาง (ครอบคลุมทั้ง 5 หมวดหมู่หลักและ 5 ตำบล)
+    const INITIAL_PRODUCTS = [
+      {
+        productId: "OTOP-MM-001",
+        producerId: "PRD-NS-01",
+        name: "ข้าวแคบงาดำสมุนไพรพื้นบ้าน",
+        category: "อาหาร",
+        subCategory: "อาหารแปรรูปพื้นเมือง",
+        stars: 4,
+        description: "ข้าวแคบสูตรดั้งเดิมของชุมชนบ้านทุ่งเลางาม ผลิตจากข้าวเหนียวพันธุ์พื้นเมืองโม่สด ผสมงาดำคั่วหอมและสมุนไพรท้องถิ่น ตากแดดธรรมชาติ กรอบอร่อย ปราศจากวัตถุกันเสีย",
+        materials: "ข้าวเหนียวพื้นเมือง, งาดำ, เกลือสินเธาว์, น้ำใบเตยและฟักทอง",
+        size: "บรรจุถุงซิปล็อก 10 แผ่น (น้ำหนัก 250 กรัม)",
+        price: "45 บาท / ถุง (โปรดติดต่อผู้ผลิตเพื่อยืนยันราคาและค่าจัดส่ง)",
+        standard: "มาตรฐานผลิตภัณฑ์ชุมชน (มผช.) / อย.",
+        story: "สืบทอดภูมิปัญญาการถนอมอาหารของชาวล้านนาในตำบลนาสัก เป็นกิจกรรมรวมกลุ่มสร้างรายได้เสริมให้แก่ผู้สูงอายุและสมาชิกในชุมชนบ้านทุ่งเลางาม",
+        producerName: "กลุ่มวิสาหกิจชุมชนแปรรูปอาหารบ้านทุ่งเลางาม",
+        producerType: "กลุ่มผู้ผลิตชุมชน",
+        village: "บ้านทุ่งเลางาม หมู่ 4",
+        tambon: "ตำบลนาสัก",
+        contactPerson: "นางบัวคำ วงศ์ษา (ประธานกลุ่ม)",
+        phone: "089-432-1109",
+        social: "Facebook: ข้าวแคบพื้นบ้านทุ่งเลางาม แม่เมาะ",
+        verifiedStatus: "อ้างอิงฐานข้อมูล พช. และยืนยันกับผู้ผลิตแล้ว",
+        updatedAt: "15 พ.ย. 2569",
+        icon: "fa-bowl-rice",
+        colorTheme: "from-amber-500 to-orange-600"
+      },
+      {
+        productId: "OTOP-MM-002",
+        producerId: "PRD-MM-02",
+        name: "กาแฟคั่วบดดอยแม่เมาะ (Maemoh Roast Coffee)",
+        category: "เครื่องดื่ม",
+        subCategory: "เครื่องดื่มไม่มีแอลกอฮอล์ / กาแฟคั่ว",
+        stars: 4,
+        description: "เมล็ดกาแฟอาราบิก้าและโรบัสต้าคุณภาพดีจากพื้นที่สูงอำเภอแม่เมาะ คัดสรรเมล็ดสุกด้วยมือ คั่วสดใหม่ระดับกลางถึงเข้ม ให้กลิ่นหอมนุ่มลึก รสชาติกลมกล่อม",
+        materials: "เมล็ดกาแฟแท้ 100% จากพื้นที่อำเภอแม่เมาะ",
+        size: "ถุงฟอยล์มีวาล์วระบายอากาศ ขนาด 250 กรัม",
+        price: "180 บาท / ถุง (โปรดติดต่อผู้ผลิตเพื่อยืนยัน)",
+        standard: "อย. / OTOP คัดสรรระดับ 4 ดาว",
+        story: "ส่งเสริมการปลูกกาแฟร่วมกับไม้ยืนต้นเพื่อฟื้นฟูระบบนิเวศและสร้างอาชีพที่ยั่งยืนให้เกษตรกรในพื้นที่อำเภอแม่เมาะ",
+        producerName: "กลุ่มผู้ปลูกและแปรรูปกาแฟแม่เมาะ",
+        producerType: "กลุ่มผู้ผลิตชุมชน",
+        village: "บ้านห้วยคิง หมู่ 6",
+        tambon: "ตำบลแม่เมาะ",
+        contactPerson: "นายสมชาย จันทร์ตา",
+        phone: "081-765-4321",
+        social: "Line ID: @maemohcoffee",
+        verifiedStatus: "อ้างอิงฐานข้อมูล พช. และยืนยันกับผู้ผลิตแล้ว",
+        updatedAt: "20 พ.ย. 2569",
+        icon: "fa-mug-hot",
+        colorTheme: "from-amber-700 to-stone-800"
+      },
+      {
+        productId: "OTOP-MM-003",
+        producerId: "PRD-BD-03",
+        name: "ผ้าทอพื้นเมืองลายอัตลักษณ์แม่เมาะ (ย้อมสีธรรมชาติ)",
+        category: "ผ้าและเครื่องแต่งกาย",
+        subCategory: "ผ้าทอมือและผลิตภัณฑ์สิ่งทอ",
+        stars: 5,
+        description: "ผ้าฝ้ายทอมือเนื้อนุ่ม ระบายอากาศได้ดี ย้อมสีธรรมชาติจากเปลือกไม้ ใบคราม และครั่งในท้องถิ่น ทอลวดลายประยุกต์ที่สะท้อนวิถีชีวิตและธรรมชาติของอำเภอแม่เมาะ",
+        materials: "เส้นใยฝ้ายเข็นมือ, สีธรรมชาติจากเปลือกไม้และครั่ง",
+        size: "ขนาด 100 x 180 เซนติเมตร (ผ้าซิ่น / ผ้าคลุมไหล่)",
+        price: "650 - 1,200 บาท (ขึ้นอยู่กับความละเอียดของลวดลาย)",
+        standard: "ตรานกยูงพระราชทาน / มผช. / OTOP 5 ดาว",
+        story: "การรวมกลุ่มของสตรีทอผ้าบ้านดง เพื่ออนุรักษ์ลวดลายผ้าทอโบราณของชาวไทลื้อและชาวล้านนาลำปาง พร้อมถ่ายทอดสู่คนรุ่นใหม่",
+        producerName: "กลุ่มทอผ้าพื้นเมืองบ้านดง",
+        producerType: "กลุ่มผู้ผลิตชุมชน",
+        village: "บ้านดง หมู่ 2",
+        tambon: "ตำบลบ้านดง",
+        contactPerson: "นางคำปัน ศรีวิชัย",
+        phone: "086-912-3488",
+        social: "Facebook: กลุ่มทอผ้าพื้นเมืองบ้านดง ลำปาง",
+        verifiedStatus: "อ้างอิงฐานข้อมูล พช. และยืนยันกับผู้ผลิตแล้ว",
+        updatedAt: "25 พ.ย. 2569",
+        icon: "fa-shirt",
+        colorTheme: "from-purple-600 to-indigo-700"
+      },
+      {
+        productId: "OTOP-MM-004",
+        producerId: "PRD-SP-04",
+        name: "ชุดเครื่องจักสานไม้ไผ่และตะกร้าหวายสานมือ",
+        category: "ของใช้ ของตกแต่ง และของที่ระลึก",
+        subCategory: "งานจักสานและหัตถกรรมเส้นใยธรรมชาติ",
+        stars: 4,
+        description: "ผลิตภัณฑ์จักสานจากไม้ไผ่ซางหม่นและหวายธรรมชาติ ผ่านการรมควันป้องกันมอดอย่างพิถีพิถัน สานลวดลายประณีต แข็งแรงทนทาน เหมาะสำหรับใช้สอยและเป็นของที่ระลึก",
+        materials: "ไม้ไผ่ซางหม่น, หวายธรรมชาติ, เคลือบผิวปลอดภัย",
+        size: "ตะกร้าทรงกลม กว้าง 10 นิ้ว สูง 8 นิ้ว",
+        price: "250 - 450 บาท (โปรดติดต่อผู้ผลิตเพื่อยืนยัน)",
+        standard: "มาตรฐานผลิตภัณฑ์ชุมชน (มผช.)",
+        story: "ภูมิปัญญางานช่างฝีมือพื้นบ้านตำบลสบป้าด ที่นำไม้ไผ่ในชุมชนมาแปรรูปเพิ่มมูลค่า สร้างรายได้หมุนเวียนในครัวเรือน",
+        producerName: "กลุ่มหัตถกรรมจักสานไม้ไผ่สบป้าด",
+        producerType: "กลุ่มผู้ผลิตชุมชน",
+        village: "บ้านสบป้าด หมู่ 1",
+        tambon: "ตำบลสบป้าด",
+        contactPerson: "นายบุญมา แก้วมูล",
+        phone: "084-551-7890",
+        social: "Facebook: จักสานไม้ไผ่สบป้าด แม่เมาะ",
+        verifiedStatus: "อ้างอิงฐานข้อมูล พช. และยืนยันกับผู้ผลิตแล้ว",
+        updatedAt: "18 พ.ย. 2569",
+        icon: "fa-basket-shopping",
+        colorTheme: "from-teal-600 to-emerald-700"
+      },
+      {
+        productId: "OTOP-MM-005",
+        producerId: "PRD-NS-05",
+        name: "ลูกประคบสมุนไพรสด-แห้ง และน้ำมันไพลแม่เมาะ",
+        category: "สมุนไพรที่ไม่ใช่อาหาร",
+        subCategory: "ผลิตภัณฑ์สมุนไพรเพื่อการผ่อนคลาย",
+        stars: 4,
+        description: "ลูกประคบสมุนไพรที่รวบรวมสมุนไพรพื้นบ้านปลอดสารพิษ อาทิ ไพล ขมิ้นชัน ตะไคร้หอม ใบมะกรูด และพิมเสน ช่วยให้กลิ่นหอมสดชื่น คลายความเมื่อยล้าจากการทำงาน",
+        materials: "ไพล, ขมิ้นชัน, ตะไคร้, ใบมะกรูด, เถาวัลย์เปรียง, ผ้าฝ้ายดิบ",
+        size: "ลูกประคบขนาด 200 กรัม / น้ำมันไพลขวดแก้ว 50 มล.",
+        price: "80 - 120 บาท (โปรดติดต่อผู้ผลิตเพื่อยืนยัน)",
+        standard: "เลขจดแจ้งผลิตภัณฑ์สมุนไพร / มผช.",
+        story: "ต่อยอดแปลงสมุนไพรอินทรีย์ของเกษตรกรและผู้สูงอายุในตำบลนาสัก สู่ผลิตภัณฑ์แปรรูปที่ปลอดภัยและได้มาตรฐาน",
+        producerName: "กลุ่มแปรรูปสมุนไพรพื้นบ้านนาสัก",
+        producerType: "กลุ่มผู้ผลิตชุมชน",
+        village: "บ้านนาสัก หมู่ 1",
+        tambon: "ตำบลนาสัก",
+        contactPerson: "นางรัตนา อินต๊ะ",
+        phone: "091-854-2230",
+        social: "Line ID: nasak.herb",
+        verifiedStatus: "อ้างอิงฐานข้อมูล พช. และยืนยันกับผู้ผลิตแล้ว",
+        updatedAt: "28 พ.ย. 2569",
+        icon: "fa-leaf",
+        colorTheme: "from-emerald-600 to-green-700"
+      },
+      {
+        productId: "OTOP-MM-006",
+        producerId: "PRD-CN-06",
+        name: "ชาใบหม่อนอบแห้งผสมเก๊กฮวยอินทรีย์",
+        category: "เครื่องดื่ม",
+        subCategory: "ชาสมุนไพรชงดื่ม",
+        stars: 3,
+        description: "ยอดอ่อนใบหม่อนอินทรีย์คั่วด้วยอุณหภูมิที่เหมาะสม ผสมดอกเก๊กฮวยอบแห้ง ให้สีเหลืองทองใส กลิ่นหอมละมุน ดื่มได้ทั้งแบบร้อนและเย็น ปราศจากน้ำตาลและสารแต่งกลิ่น",
+        materials: "ยอดใบหม่อนอินทรีย์ 85%, ดอกเก๊กฮวยอบแห้ง 15%",
+        size: "กล่องบรรจุ 15 ซองชา (น้ำหนักสุทธิ 30 กรัม)",
+        price: "95 บาท / กล่อง (โปรดติดต่อผู้ผลิตเพื่อยืนยัน)",
+        standard: "อย. / เกษตรปลอดภัย",
+        story: "กลุ่มเกษตรกรบ้านจางเหนือรวมตัวกันแปรรูปผลผลิตทางการเกษตรในพื้นที่ เพื่อเพิ่มทางเลือกเครื่องดื่มสมุนไพรเพื่อสุขภาพ",
+        producerName: "วิสาหกิจชุมชนเกษตรแปรรูปจางเหนือ",
+        producerType: "กลุ่มผู้ผลิตชุมชน",
+        village: "บ้านจางเหนือ หมู่ 3",
+        tambon: "ตำบลจางเหนือ",
+        contactPerson: "นางสาวนงนุช ปัญญา",
+        phone: "087-309-6541",
+        social: "Facebook: ชาสมุนไพรจางเหนือ แม่เมาะ",
+        verifiedStatus: "อ้างอิงฐานข้อมูลกรมการพัฒนาชุมชน (พช.)",
+        updatedAt: "10 พ.ย. 2569",
+        icon: "fa-seedling",
+        colorTheme: "from-lime-600 to-emerald-700"
+      },
+      {
+        productId: "OTOP-MM-007",
+        producerId: "PRD-MM-07",
+        name: "พวงกุญแจและของที่ระลึกไม้แกะสลักอัตลักษณ์ลำปาง-แม่เมาะ",
+        category: "ของใช้ ของตกแต่ง และของที่ระลึก",
+        subCategory: "ของที่ระลึกและงานไม้",
+        stars: 3,
+        description: "งานแกะสลักและกลึงไม้ขนาดเล็ก รูปทรงรถม้า ช้าง และใบไม้พื้นถิ่น เคลือบผิวเรียบเนียน เหมาะสำหรับเป็นของฝากนักท่องเที่ยวงานเทศกาลท่องเที่ยวแม่เมาะ",
+        materials: "ไม้ฉำฉา (ไม้จามจุรี) จากการตัดแต่งกิ่งในชุมชน",
+        size: "ขนาด 5 x 7 เซนติเมตร",
+        price: "35 - 150 บาท (โปรดติดต่อผู้ผลิตเพื่อยืนยัน)",
+        standard: "ผลิตภัณฑ์ OTOP ประเภทของที่ระลึก",
+        story: "สร้างสรรค์โดยช่างฝีมือท้องถิ่นในตำบลแม่เมาะ เพื่อรองรับนักท่องเที่ยวที่มาเยือนอำเภอแม่เมาะตลอดทั้งปี",
+        producerName: "บ้านงานไม้หัตถศิลป์แม่เมาะ",
+        producerType: "ผู้ผลิตชุมชนที่เป็นเจ้าของรายเดียว",
+        village: "บ้านแม่เมาะ หมู่ 3",
+        tambon: "ตำบลแม่เมาะ",
+        contactPerson: "นายประเสริฐ ขัตติยะ",
+        phone: "085-620-9912",
+        social: "Facebook: งานไม้ของฝากแม่เมาะ",
+        verifiedStatus: "อ้างอิงฐานข้อมูล พช. และยืนยันกับผู้ผลิตแล้ว",
+        updatedAt: "01 ธ.ค. 2569",
+        icon: "fa-gift",
+        colorTheme: "from-rose-500 to-pink-600"
+      }
+    ];
+
+    // ตัวแปรสถานะของแอปพลิเคชัน
+    let products = [];
+    let selectedCategory = 'all';
+    const STORAGE_KEY = 'otop_maemoh_db_v1';
+
+    // เริ่มต้นโหลดข้อมูลเมื่อเปิดหน้าเว็บ
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProductsFromStorage();
+      renderAll();
+    });
+
+    // โหลดข้อมูลจาก localStorage (หากไม่มีให้ใช้ข้อมูลเริ่มต้น)
+    function loadProductsFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          products = JSON.parse(saved);
+        } else {
+          products = [...INITIAL_PRODUCTS];
+          saveProductsToStorage();
+        }
+      } catch (e) {
+        console.error("ไม่สามารถเข้าถึง localStorage ได้:", e);
+        products = [...INITIAL_PRODUCTS];
+      }
+    }
+
+    // บันทึกข้อมูลลง localStorage
+    function saveProductsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      } catch (e) {
+        console.error("ไม่สามารถบันทึกข้อมูลลง localStorage:", e);
+      }
+    }
+
+    // รีเฟรชการแสดงผลทั้งหมด
+    function renderAll() {
+      updateStats();
+      filterProducts();
+      renderAdminTable();
+    }
+
+    // อัปเดตตัวเลขสถิติส่วนหัว
+    function updateStats() {
+      document.getElementById('stat-total-products').textContent = products.length;
+      const uniqueProducers = new Set(products.map(p => p.producerName.trim()));
+      document.getElementById('stat-total-producers').textContent = uniqueProducers.size;
+    }
+
+    // สลับโหมดระหว่างหน้าประชาสัมพันธ์ และ ระบบจัดการฐานข้อมูล
+    function switchMode(mode) {
+      const publicView = document.getElementById('view-public');
+      const adminView = document.getElementById('view-admin');
+      const btnPublic = document.getElementById('btn-mode-public');
+      const btnAdmin = document.getElementById('btn-mode-admin');
+
+      if (mode === 'public') {
+        publicView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        btnPublic.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-display font-medium transition-all bg-cmu-purple text-white shadow-sm";
+        btnAdmin.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-display font-medium transition-all text-slate-600 hover:text-slate-900";
+      } else {
+        publicView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        btnAdmin.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-display font-medium transition-all bg-cmu-purple text-white shadow-sm";
+        btnPublic.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-display font-medium transition-all text-slate-600 hover:text-slate-900";
+        renderAdminTable();
+      }
+    }
+
+    // เลือกหมวดหมู่สินค้า OTOP
+    function selectCategory(category) {
+      selectedCategory = category;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === category) {
+          btn.className = "cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-cmu-purple text-white shadow-sm";
+        } else {
+          btn.className = "cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-100 text-slate-700 hover:bg-purple-50 hover:text-cmu-purple border border-slate-200";
+        }
+      });
+      filterProducts();
+    }
+
+    // ล้างคำค้นหา
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      filterProducts();
+    }
+
+    // ล้างตัวกรองทั้งหมด
+    function resetAllFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-tambon').value = 'all';
+      selectCategory('all');
+    }
+
+    // กรองและแสดงรายการสินค้า OTOP
+    function filterProducts() {
+      const searchText = document.getElementById('search-input').value.trim().toLowerCase();
+      const tambonFilter = document.getElementById('filter-tambon').value;
+      const clearBtn = document.getElementById('btn-clear-search');
+
+      if (searchText.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      const filtered = products.filter(item => {
+        const matchCat = selectedCategory === 'all' || item.category === selectedCategory;
+        const matchTambon = tambonFilter === 'all' || item.tambon === tambonFilter;
+        const matchSearch = !searchText ||
+          item.name.toLowerCase().includes(searchText) ||
+          item.description.toLowerCase().includes(searchText) ||
+          item.materials.toLowerCase().includes(searchText) ||
+          item.producerName.toLowerCase().includes(searchText) ||
+          item.tambon.toLowerCase().includes(searchText) ||
+          item.productId.toLowerCase().includes(searchText);
+
+        return matchCat && matchTambon && matchSearch;
+      });
+
+      renderProductGrid(filtered);
+    }
+
+    // สร้างดาว OTOP
+    function renderStars(count) {
+      const starsNum = parseInt(count, 10) || 0;
+      if (starsNum === 0) {
+        return `<span class="text-xs text-slate-500 font-medium">ผลิตภัณฑ์ชุมชน</span>`;
+      }
+      let html = '<div class="flex items-center gap-0.5 text-amber-400 text-xs" title="ระดับคัดสรร OTOP ' + starsNum + ' ดาว">';
+      for (let i = 0; i < starsNum; i++) {
+        html += '<i class="fa-solid fa-star"></i>';
+      }
+      html += `<span class="text-slate-600 font-semibold ml-1">${starsNum} ดาว</span></div>`;
+      return html;
+    }
+
+    // แสดงการ์ดสินค้าบนหน้าประชาสัมพันธ์
+    function renderProductGrid(items) {
+      const grid = document.getElementById('product-grid');
+      const emptyState = document.getElementById('empty-state');
+      const countEl = document.getElementById('result-count');
+      const labelEl = document.getElementById('active-filter-label');
+
+      countEl.textContent = items.length;
+      const tambonVal = document.getElementById('filter-tambon').value;
+      let filterDesc = [];
+      if (selectedCategory !== 'all') filterDesc.push(`หมวด "${selectedCategory}"`);
+      if (tambonVal !== 'all') filterDesc.push(`พื้นที่ "${tambonVal}"`);
+      labelEl.textContent = filterDesc.length ? `(${filterDesc.join(' • ')})` : '';
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = items.map(item => {
+        const realIndex = products.findIndex(p => p.productId === item.productId);
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden group">
+            <!-- ส่วนภาพประกอบจำลองพร้อมป้ายหมวดหมู่ -->
+            <div class="relative h-44 bg-gradient-to-br ${item.colorTheme || 'from-cmu-purple to-indigo-800'} p-5 flex flex-col justify-between text-white">
+              <div class="flex items-start justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-black/25 backdrop-blur-sm text-xs font-medium border border-white/15">
+                  ${item.category}
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 font-mono text-xs font-bold shadow-sm">
+                  ${item.productId}
+                </span>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl sm:text-3xl border border-white/25 group-hover:scale-105 transition-transform">
+                  <i class="fa-solid ${item.icon || 'fa-box-open'}"></i>
+                </div>
+                <span class="text-xs bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-full">
+                  <i class="fa-solid fa-location-dot mr-1"></i>${item.tambon}
+                </span>
+              </div>
+            </div>
+
+            <!-- รายละเอียดสรุปในการ์ด -->
+            <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  ${renderStars(item.stars)}
+                  <span class="text-[11px] text-slate-400">อัปเดต: ${item.updatedAt}</span>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slate-900 group-hover:text-cmu-purple transition-colors line-clamp-1">
+                  ${item.name}
+                </h3>
+                <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                  ${item.description}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 space-y-3">
+                <div class="flex items-start gap-2 text-xs text-slate-600">
+                  <i class="fa-solid fa-people-group text-cmu-purple mt-0.5 shrink-0"></i>
+                  <span class="line-clamp-1 font-medium">${item.producerName}</span>
+                </div>
+
+                <button onclick="openDetailModal(${realIndex})"
+                  class="w-full py-2.5 px-4 rounded-xl bg-purple-50 hover:bg-cmu-purple text-cmu-purple hover:text-white font-display font-medium text-sm transition-colors flex items-center justify-center gap-2 border border-purple-200 hover:border-cmu-purple">
+                  <span>ดูรายละเอียด & ช่องทางติดต่อ</span>
+                  <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // เปิดหน้าต่างแสดงรายละเอียดสินค้าฉบับเต็ม
+    function openDetailModal(index) {
+      const item = products[index];
+      if (!item) return;
+
+      document.getElementById('modal-product-id').textContent = `${item.productId} (รหัสผู้ผลิต: ${item.producerId})`;
+      document.getElementById('modal-category-badge').textContent = item.category;
+
+      const body = document.getElementById('detail-modal-body');
+      body.innerHTML = `
+        <!-- ส่วนหัวชื่อสินค้าและแบนเนอร์ -->
+        <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br ${item.colorTheme || 'from-cmu-purple to-indigo-800'} text-white flex items-center justify-center text-3xl shrink-0 shadow-sm">
+            <i class="fa-solid ${item.icon || 'fa-box-open'}"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              ${renderStars(item.stars)}
+              <span class="text-xs text-slate-500">• ${item.subCategory || item.category}</span>
+            </div>
+            <h2 id="modal-product-title" class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+              ${item.name}
+            </h2>
+            <p class="text-xs text-emerald-700 font-medium flex items-center gap-1">
+              <i class="fa-solid fa-circle-check"></i> ${item.verifiedStatus}
+            </p>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 1: ข้อมูลระดับผลิตภัณฑ์ -->
+        <div class="space-y-3">
+          <h3 class="font-display font-bold text-base text-cmu-purple flex items-center gap-2 border-b border-slate-200 pb-2">
+            <i class="fa-solid fa-box"></i> ข้อมูลรายละเอียดผลิตภัณฑ์
+          </h3>
+          <p class="text-sm text-slate-700 leading-relaxed bg-white p-3.5 rounded-xl border border-slate-100">
+            ${item.description}
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-xs text-slate-500 block">วัตถุดิบ / วัสดุหลัก</span>
+              <span class="font-medium text-slate-800">${item.materials || '-'}</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-xs text-slate-500 block">ขนาด / ปริมาณบรรจุ</span>
+              <span class="font-medium text-slate-800">${item.size || '-'}</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-xs text-slate-500 block">ราคาอ้างอิงโดยประมาณ</span>
+              <span class="font-medium text-slate-800">${item.price || 'ติดต่อผู้ผลิต'}</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-xs text-slate-500 block">มาตรฐาน / การรับรอง</span>
+              <span class="font-medium text-slate-800">${item.standard || '-'}</span>
+            </div>
+          </div>
+
+          ${item.story ? `
+          <div class="bg-amber-50/70 border border-amber-200/80 p-3.5 rounded-xl text-sm">
+            <div class="font-display font-semibold text-amber-900 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-book-bookmark text-amber-600"></i> เรื่องราวและภูมิปัญญาท้องถิ่น
+            </div>
+            <p class="text-amber-950/90 text-xs sm:text-sm leading-relaxed">${item.story}</p>
+          </div>` : ''}
+        </div>
+
+        <!-- ส่วนที่ 2: ข้อมูลระดับผู้ผลิตและช่องทางติดต่อ -->
+        <div class="space-y-3">
+          <h3 class="font-display font-bold text-base text-cmu-purple flex items-center gap-2 border-b border-slate-200 pb-2">
+            <i class="fa-solid fa-store"></i> ข้อมูลผู้ผลิตและช่องทางการติดต่อโดยตรง
+          </h3>
+          <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-4 space-y-3 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <span class="text-xs text-slate-500 block">ชื่อกลุ่มผู้ผลิต / ผู้ประกอบการ</span>
+                <span class="font-bold text-slate-900">${item.producerName}</span>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 block">ประเภทผู้ผลิต</span>
+                <span class="font-medium text-slate-800">${item.producerType}</span>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 block">ที่ตั้งแหล่งผลิต</span>
+                <span class="font-medium text-slate-800">${item.village} ${item.tambon} อ.แม่เมาะ จ.ลำปาง</span>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 block">ผู้ประสานงาน (ได้รับอนุญาตเผยแพร่)</span>
+                <span class="font-medium text-slate-800">${item.contactPerson || '-'}</span>
+              </div>
+            </div>
+
+            <!-- ปุ่มติดต่อและคัดลอกเบอร์โทร -->
+            <div class="pt-3 border-t border-purple-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 text-slate-800 font-semibold">
+                  <i class="fa-solid fa-phone text-emerald-600"></i>
+                  <span>โทร: ${item.phone}</span>
+                </div>
+                ${item.social ? `
+                <div class="flex items-center gap-2 text-xs text-slate-600">
+                  <i class="fa-solid fa-globe text-blue-600"></i>
+                  <span>${item.social}</span>
+                </div>` : ''}
+              </div>
+              <div class="flex gap-2">
+                <button onclick="copyPhoneNumber('${item.phone}')"
+                  class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 shadow-sm">
+                  <i class="fa-regular fa-copy"></i> คัดลอกเบอร์ติดต่อ
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนที่ 3: ข้อมูลกำกับและหมายเหตุ PDPA -->
+        <div class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span><i class="fa-regular fa-calendar-check mr-1"></i> ปรับปรุงข้อมูลล่าสุด: <strong>${item.updatedAt}</strong></span>
+          <span>หมายเหตุ: ข้อมูลติดต่อเผยแพร่ตามความยินยอมของเจ้าของข้อมูล (PDPA)</span>
+        </div>
+      `;
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    // คัดลอกเบอร์โทรศัพท์ (ใช้ document.execCommand('copy') เพื่อรองรับการทำงานใน iFrame อย่างสมบูรณ์)
+    function copyPhoneNumber(phone) {
+      const tempInput = document.createElement('input');
+      tempInput.value = phone;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`คัดลอกหมายเลขโทรศัพท์ ${phone} เรียบร้อยแล้ว`, 'success');
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาจดหมายเลขติดต่อ', 'error');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // =====================================================================
+    // ส่วนจัดการข้อมูลหลังบ้าน (Admin DBMS Functions)
+    // =====================================================================
+    function renderAdminTable() {
+      const tbody = document.getElementById('admin-table-body');
+      if (products.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">ยังไม่มีข้อมูลในระบบ กรุณากดปุ่ม "เพิ่มรายการสินค้าใหม่"</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = products.map((item, idx) => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="py-3.5 px-4 align-top">
+            <div class="font-mono font-bold text-cmu-purple text-xs">${item.productId}</div>
+            <div class="font-mono text-[11px] text-slate-400">FK: ${item.producerId}</div>
+          </td>
+          <td class="py-3.5 px-4 align-top">
+            <div class="font-bold text-slate-900">${item.name}</div>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-purple-50 text-cmu-purple text-xs border border-purple-100">
+              ${item.category}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 align-top">
+            <div class="font-medium text-slate-800">${item.producerName}</div>
+            <div class="text-xs text-slate-500">${item.village} ${item.tambon}</div>
+            <div class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-phone text-[10px]"></i> ${item.phone}</div>
+          </td>
+          <td class="py-3.5 px-4 align-top">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <i class="fa-solid fa-check text-[10px]"></i> ยืนยันแล้ว
+            </span>
+            <div class="text-xs text-slate-400 mt-1">อัปเดต: ${item.updatedAt}</div>
+          </td>
+          <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
+            <button onclick="openDetailModal(${idx})" class="p-2 rounded-lg text-slate-500 hover:text-cmu-purple hover:bg-purple-50" title="ดูตัวอย่างแสดงผล">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+            <button onclick="openFormModal(${idx})" class="p-2 rounded-lg text-amber-600 hover:bg-amber-50" title="แก้ไขข้อมูล">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
+            <button onclick="deleteProduct(${idx})" class="p-2 rounded-lg text-red-600 hover:bg-red-50" title="ลบรายการ">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // เปิดฟอร์มเพิ่มหรือแก้ไขข้อมูล
+    function openFormModal(index = -1) {
+      const form = document.getElementById('product-form');
+      form.reset();
+      document.getElementById('edit-index').value = index;
+
+      if (index >= 0 && products[index]) {
+        const p = products[index];
+        document.getElementById('form-modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> แก้ไขข้อมูล: ${p.productId}`;
+        document.getElementById('f-name').value = p.name;
+        document.getElementById('f-category').value = p.category;
+        document.getElementById('f-subcategory').value = p.subCategory || '';
+        document.getElementById('f-stars').value = p.stars;
+        document.getElementById('f-description').value = p.description;
+        document.getElementById('f-materials').value = p.materials || '';
+        document.getElementById('f-size').value = p.size || '';
+        document.getElementById('f-price').value = p.price || '';
+        document.getElementById('f-standard').value = p.standard || '';
+        document.getElementById('f-story').value = p.story || '';
+        document.getElementById('f-producerName').value = p.producerName;
+        document.getElementById('f-producerType').value = p.producerType;
+        document.getElementById('f-village').value = p.village || '';
+        document.getElementById('f-tambon').value = p.tambon;
+        document.getElementById('f-contactPerson').value = p.contactPerson || '';
+        document.getElementById('f-phone').value = p.phone;
+        document.getElementById('f-social').value = p.social || '';
+        document.getElementById('f-verifiedStatus').value = p.verifiedStatus;
+      } else {
+        document.getElementById('form-modal-title').innerHTML = `<i class="fa-solid fa-plus"></i> เพิ่มข้อมูลสินค้า OTOP ใหม่`;
+      }
+
+      document.getElementById('form-modal').classList.remove('hidden');
+    }
+
+    function closeFormModal() {
+      document.getElementById('form-modal').classList.add('hidden');
+    }
+
+    // คืนค่าไอคอนและสีตามหมวดหมู่ OTOP
+    function getCategoryStyle(category) {
+      switch (category) {
+        case 'อาหาร': return { icon: 'fa-bowl-rice', colorTheme: 'from-amber-500 to-orange-600' };
+        case 'เครื่องดื่ม': return { icon: 'fa-mug-hot', colorTheme: 'from-amber-700 to-stone-800' };
+        case 'ผ้าและเครื่องแต่งกาย': return { icon: 'fa-shirt', colorTheme: 'from-purple-600 to-indigo-700' };
+        case 'ของใช้ ของตกแต่ง และของที่ระลึก': return { icon: 'fa-gift', colorTheme: 'from-teal-600 to-emerald-700' };
+        case 'สมุนไพรที่ไม่ใช่อาหาร': return { icon: 'fa-leaf', colorTheme: 'from-emerald-600 to-green-700' };
+        default: return { icon: 'fa-box-open', colorTheme: 'from-cmu-purple to-indigo-800' };
+      }
+    }
+
+    // สร้างวันที่ภาษาไทยปัจจุบัน
+    function getThaiTodayDate() {
+      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      const d = new Date();
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear() + 543}`;
+    }
+
+    // บันทึกข้อมูลสินค้าใหม่หรือที่แก้ไข
+    function saveProduct(event) {
+      event.preventDefault();
+      const idx = parseInt(document.getElementById('edit-index').value, 10);
+      const category = document.getElementById('f-category').value;
+      const style = getCategoryStyle(category);
+
+      const newRecord = {
+        productId: idx >= 0 ? products[idx].productId : `OTOP-MM-${String(products.length + 1).padStart(3, '0')}`,
+        producerId: idx >= 0 ? products[idx].producerId : `PRD-MM-${String(products.length + 1).padStart(2, '0')}`,
+        name: document.getElementById('f-name').value.trim(),
+        category: category,
+        subCategory: document.getElementById('f-subcategory').value.trim(),
+        stars: parseInt(document.getElementById('f-stars').value, 10),
+        description: document.getElementById('f-description').value.trim(),
+        materials: document.getElementById('f-materials').value.trim(),
+        size: document.getElementById('f-size').value.trim(),
+        price: document.getElementById('f-price').value.trim(),
+        standard: document.getElementById('f-standard').value.trim(),
+        story: document.getElementById('f-story').value.trim(),
+        producerName: document.getElementById('f-producerName').value.trim(),
+        producerType: document.getElementById('f-producerType').value,
+        village: document.getElementById('f-village').value.trim(),
+        tambon: document.getElementById('f-tambon').value,
+        contactPerson: document.getElementById('f-contactPerson').value.trim(),
+        phone: document.getElementById('f-phone').value.trim(),
+        social: document.getElementById('f-social').value.trim(),
+        verifiedStatus: document.getElementById('f-verifiedStatus').value,
+        updatedAt: getThaiTodayDate(),
+        icon: style.icon,
+        colorTheme: style.colorTheme
+      };
+
+      if (idx >= 0) {
+        products[idx] = newRecord;
+        showToast(`ปรับปรุงข้อมูล "${newRecord.name}" เรียบร้อยแล้ว`, 'success');
+      } else {
+        products.unshift(newRecord);
+        showToast(`เพิ่มรายการ "${newRecord.name}" เข้าสู่ฐานข้อมูลแล้ว`, 'success');
+      }
+
+      saveProductsToStorage();
+      renderAll();
+      closeFormModal();
+    }
+
+    // ลบรายการสินค้า (ใช้การยืนยันผ่าน Toast/UI โดยไม่ใช้ confirm())
+    let pendingDeleteIndex = -1;
+    function deleteProduct(index) {
+      const item = products[index];
+      if (!item) return;
+
+      if (pendingDeleteIndex === index) {
+        products.splice(index, 1);
+        saveProductsToStorage();
+        renderAll();
+        pendingDeleteIndex = -1;
+        showToast(`ลบรายการ "${item.name}" ออกจากฐานข้อมูลแล้ว`, 'success');
+      } else {
+        pendingDeleteIndex = index;
+        showToast(`คลิกปุ่มลบอีกครั้งเพื่อยืนยันการลบ "${item.name}"`, 'warning');
+        setTimeout(() => {
+          if (pendingDeleteIndex === index) pendingDeleteIndex = -1;
+        }, 4000);
+      }
+    }
+
+    // รีเซ็ตกลับเป็นข้อมูลตัวอย่างตั้งต้น
+    let pendingReset = false;
+    function confirmResetData() {
+      if (pendingReset) {
+        products = [...INITIAL_PRODUCTS];
+        saveProductsToStorage();
+        renderAll();
+        pendingReset = false;
+        showToast('รีเซ็ตฐานข้อมูลกลับเป็นข้อมูลตัวอย่างเริ่มต้น 7 รายการเรียบร้อยแล้ว', 'success');
+      } else {
+        pendingReset = true;
+        showToast('คลิกปุ่ม "รีเซ็ตข้อมูลตัวอย่างเริ่มต้น" อีกครั้งเพื่อยืนยัน', 'warning');
+        setTimeout(() => { pendingReset = false; }, 4000);
+      }
+    }
+
+    // หน้าต่างคู่มือ
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    // ระบบแจ้งเตือน Toast (แทน alert)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-emerald-700' : type === 'warning' ? 'bg-amber-600' : 'bg-red-700';
+      const iconClass = type === 'success' ? 'fa-circle-check' : type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-xmark';
+
+      toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all transform translate-y-0 opacity-100 max-w-sm`;
+      toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
